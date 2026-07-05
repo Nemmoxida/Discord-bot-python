@@ -1,0 +1,6 @@
+.prod.env
+.env
+.vscode
+__pycache__
+data.json
+result.json
