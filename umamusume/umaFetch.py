@@ -30,21 +30,29 @@ def load_env_file() -> None:
 
 def fetch_circle_data(circle_id: str | None = None, token: str | None = None) -> dict:
     load_env_file()
-
     circle_id = circle_id or os.getenv("CIRCLE_ID", "334336589")
     token = token or os.getenv("UMA_API", "").strip()
 
     url = f"https://uma.moe/api/v4/circles?circle_id={circle_id}"
     headers = {"Accept": "application/json"}
 
-    if token:
-        headers["X-API-key"] = f"{token}"
+    headers["X-API-key"] = "uma_k_jaswwcRBSUGij0XKcOAMS5Wq9J7kcyZ9weuMBj6HP9KNUYn4"
 
     request = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.load(response)
     except HTTPError as exc:
+        # Try to include error body for easier debugging (may reveal rate-limit or auth details)
+        body = None
+        try:
+            body = exc.read().decode("utf-8", errors="replace")
+        except Exception:
+            body = None
+        if body:
+            raise RuntimeError(
+                f"UMA API request failed with status {exc.code}: {body}"
+            ) from exc
         raise RuntimeError(f"UMA API request failed with status {exc.code}") from exc
     except URLError as exc:
         raise RuntimeError(f"UMA API request failed: {exc}") from exc
